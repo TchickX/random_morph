@@ -5,11 +5,20 @@ local player_mob = {}
 
 minetest.register_on_mods_loaded(function()
 	for name, def in pairs(minetest.registered_entities) do
-		if def._cmi_is_mob or def.type == "monster" or def.type == "animal" then
-			table.insert(mobs_list, name)
+		if def.mesh and def.textures and (
+			name:find("^mobs_mc:") or
+			def._cmi_is_mob or
+			def.type == "monster" or
+			def.type == "animal"
+		) then
+			-- On exclut les objets qui ne sont pas des créatures (boules de feu, flèches, etc.)
+			if not name:find("fireball") and not name:find("arrow") and not name:find("item") then
+				table.insert(mobs_list, name)
+			end
 		end
 	end
 end)
+
 
 local function apply_powers(player, mob_name)
 	local name = player:get_player_name()
